@@ -49,21 +49,15 @@ struct StatsLine: View {
                 }
             }
 
-            separator
-
-            if let level = power.batteryLevel {
-                reading("bat", "\(level)%", color: batteryColor(level), extra: batteryExtra)
-            } else {
-                reading("power", "ac", color: Palette.good, extra: nil)
-            }
-
             if app.agents.usage?.isCurrent() != true {
                 separator
                 reading("temp", power.thermalState.label.lowercased(), color: thermalColor, extra: nil)
             }
 
-            Spacer(minLength: 4)
-
+        }
+        // Centered across the full width; the settings button sits at the trailing edge.
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .trailing) {
             if let onSettings {
                 StatsButton(symbol: "gearshape.fill", label: "Perch Settings", action: onSettings)
             }
@@ -84,18 +78,6 @@ struct StatsLine: View {
                 Text(extra).foregroundStyle(Ink.secondary)
             }
         }
-    }
-
-    private var batteryExtra: String? {
-        let power = app.power
-        if power.isCharging { return "charging" }
-        if let remaining = power.timeRemaining { return DurationFormat.tight(remaining) }
-        return power.isOnACPower ? "ac" : nil
-    }
-
-    private func batteryColor(_ level: Int) -> Color {
-        if app.power.isCharging || level >= 50 { return Palette.good }
-        return level >= 20 ? Palette.warning : Palette.danger
     }
 
     private var thermalColor: Color {

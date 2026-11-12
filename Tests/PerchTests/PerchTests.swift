@@ -149,3 +149,45 @@ final class SystemReadingTests: XCTestCase {
         XCTAssertEqual(MemoryReading(total: 0, used: 10, swapUsed: 0, pressure: .normal).usedFraction, 0)
     }
 }
+
+@MainActor
+final class TodoStoreTests: XCTestCase {
+    private func makeDefaults() -> UserDefaults {
+        let name = "TodoStoreTests-\(UUID())"
+        let defaults = UserDefaults(suiteName: name)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
+    func testAddToggleMoveRemoveAndPersist() {
+        let defaults = makeDefaults()
+        let store = TodoStore(defaults: defaults)
+        store.add("  a  ")
+        store.add("   ")
+        store.add("b")
+        store.add("c")
+        XCTAssertEqual(store.items.map(\.title), ["a", "b", "c"])
+
+        store.toggle(store.items[1].id)
+        XCTAssertEqual(store.doneCount, 1)
+
+        store.move(from: 0, to: 2)
+        XCTAssertEqual(store.items.map(\.title), ["b", "c", "a"])
+        store.move(from: 2, to: 0)
+        XCTAssertEqual(store.items.map(\.title), ["a", "b", "c"])
+
+        store.remove(store.items[2].id)
+        let reloaded = TodoStore(defaults: defaults)
+        XCTAssertEqual(reloaded.items.map(\.title), ["a", "b"])
+        XCTAssertTrue(reloaded.items[1].isDone)
+    }
+
+    func testDraftSurvivesReopening() {
+        let defaults = makeDefaults()
+        let store = TodoStore(defaults: defaults)
+        store.draft = "unfinished task"
+
+        let reopened = TodoStore(defaults: defaults)
+        XCTAssertEqual(reopened.draft, "unfinished task")
+    }
+}

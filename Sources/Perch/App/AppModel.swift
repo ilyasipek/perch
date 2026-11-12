@@ -16,6 +16,7 @@ final class AppModel {
     let loginItem = LoginItem()
     let hotKeys = HotKeyCenter.shared
     let agents: AgentCenter
+    let todos: TodoStore
 
     let stayAwake: StayAwakeModule
     let modules: [any PerchModule]
@@ -30,6 +31,7 @@ final class AppModel {
         prefs = Preferences(defaults: defaults)
         access = PrivilegedAccess(prefs: prefs)
         agents = AgentCenter(prefs: prefs, hud: hud)
+        todos = TodoStore(defaults: defaults)
 
         let context = ModuleContext(prefs: prefs, access: access, power: power, hud: hud, defaults: defaults)
         stayAwake = StayAwakeModule(context: context)

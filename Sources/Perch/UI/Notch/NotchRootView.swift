@@ -93,6 +93,9 @@ private struct NotchListContent: View {
                 SectionDivider()
             }
 
+            TodoCard()
+                .padding(.bottom, Layout.todoBottomGap)
+
             ControlsSection()
 
             if app.system.storage != nil || app.system.memory != nil {

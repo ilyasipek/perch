@@ -178,6 +178,14 @@ private struct Snapshotter {
         await wait(900)
         capture(notch.canvasWindow, as: "notch-agents", background: .menuBar)
 
+        // A few tasks, one done; removed again after the menu panel's snapshot.
+        let sampleTodos = ["Reply to Sara about the launch date and send her the updated pricing sheet before Friday", "Book dentist", "Review the auth middleware PR"]
+        sampleTodos.forEach(model.todos.add)
+        let added = model.todos.items.suffix(sampleTodos.count).map(\.id)
+        model.todos.toggle(added[1])
+        await wait(700)
+        capture(notch.canvasWindow, as: "notch-todos", background: .menuBar)
+
         agents.simulate(["hook_event_name": "PermissionRequest", "session_id": "b", "tool_name": "Bash", "tool_input": [
             "command": "npm install lodash --save &&\n  npm run build -- --mode production &&\n  git add -A && git commit -m \"Add lodash and rebuild the production bundle\" &&\n  git push origin main",
             "description": "Install lodash, rebuild and push",
@@ -219,6 +227,7 @@ private struct Snapshotter {
         await wait(700)
         capture(statusItem.panelWindow, as: "menu", background: .desktop)
         statusItem.closePanel()
+        added.forEach(model.todos.remove)
 
         // StandBy, built off screen so the snapshot doesn't take over the Mac.
         standby.show(onScreen: false)

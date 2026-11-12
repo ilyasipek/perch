@@ -144,6 +144,7 @@ final class NotchController {
 
     func collapse() {
         hoverTask?.cancel()
+        canvas?.endTyping()
         model.isExpanded = false
     }
 
@@ -394,7 +395,9 @@ final class NotchController {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 // An approval keeps the notch open until it's answered.
+                // So does typing a task, until you click elsewhere or press Esc.
                 if self.app.agents.pendingApproval != nil
+                    || self.canvas?.isKeyWindow == true
                     || self.openRect.insetBy(dx: -2, dy: -2).contains(NSEvent.mouseLocation) {
                     outsideSince = nil
                 } else if let since = outsideSince {

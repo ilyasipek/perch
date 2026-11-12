@@ -197,6 +197,18 @@ final class NotchModel {
         static let maxCompactSessions = 3
         /// The line between the sessions and the switches, with its margins.
         static let sectionDivider: CGFloat = 13
+
+        // The todo card, between the agents and the switches. Its tasks are measured in
+        // TodoCard.swift, and scroll past `todoMaxRowsHeight`.
+        static let todoCardPadding: CGFloat = 6
+        static let todoHeaderHeight: CGFloat = 22
+        /// A one-line task.
+        static let todoRowHeight: CGFloat = 26
+        static let todoInputGap: CGFloat = 4
+        static let todoInputHeight: CGFloat = 30
+        static let todoMaxRowsHeight: CGFloat = 8 * 26
+        /// Between the card and the switches.
+        static let todoBottomGap: CGFloat = 8
     }
 
     /// The black body for `phase`, not counting the small curves at the top corners.
@@ -246,7 +258,7 @@ final class NotchModel {
 
     var expandedHeight: CGFloat {
         geometry.notchHeight + List.statsTop + List.statsHeight + List.statsGap
-            + sessionsHeight + controlsHeight + readingsHeight + List.bottom
+            + sessionsHeight + List.todoHeight(titles: app.todos.items.map(\.title), listWidth: listWidth) + controlsHeight + readingsHeight + List.bottom
     }
 
     /// The main switch's line plus the tiles (the other switches, StandBy and Sleep).

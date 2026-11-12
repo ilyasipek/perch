@@ -185,7 +185,7 @@ struct StandBySettings: View {
             } header: {
                 Text("StandBy")
             } footer: {
-                Text("A full-screen clock with your agents, Stay Awake and battery. It keeps the display on, so macOS won't lock by itself while it shows; it's a privacy screen, not a replacement for the macOS lock.")
+                Text("A full-screen clock with your agents and Stay Awake. It keeps the display on, so macOS won't lock by itself while it shows; it's a privacy screen, not a replacement for the macOS lock.")
             }
         }
     }

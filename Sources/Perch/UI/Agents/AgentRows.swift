@@ -176,16 +176,13 @@ struct AgentSessionRow: View {
     }
 }
 
-/// "[Claude] [Ghostty] 27m", with one chip when the agent runs in its own app.
+/// "[Claude] 27m".
 private struct SessionMeta: View {
     let session: AgentSession
 
     var body: some View {
         HStack(spacing: 6) {
             TagChip(text: session.agent.displayName)
-            if let terminal = session.terminal?.appName, terminal != session.agent.displayName {
-                TagChip(text: terminal)
-            }
             AgeText(since: session.startedAt)
         }
     }

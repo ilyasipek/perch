@@ -22,9 +22,34 @@ final class NotchPanel: NSPanel {
         animationBehavior = .none
     }
 
-    // Clicks work without making the panel key, so the app you're typing in keeps focus.
-    override var canBecomeKey: Bool { false }
+    // Clicks work without making the panel key, so the app you're typing in keeps focus. Only a
+    // click in a text field (the todo input) makes it key, and only until it loses focus.
+    private var acceptsKeyboard = false
+    override var canBecomeKey: Bool { acceptsKeyboard }
     override var canBecomeMain: Bool { false }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !acceptsKeyboard,
+           let hit = contentView?.hitTest(event.locationInWindow),
+           sequence(first: hit, next: \.superview).contains(where: { $0 is NSTextField || $0 is NSText }) {
+            acceptsKeyboard = true
+        }
+        super.sendEvent(event)
+    }
+
+    override func resignKey() {
+        super.resignKey()
+        acceptsKeyboard = false
+    }
+
+    /// Hands the keyboard back to the app you were in.
+    func endTyping() {
+        guard isKeyWindow else { return }
+        makeFirstResponder(nil)
+        acceptsKeyboard = false
+        orderOut(nil)
+        orderFrontRegardless()
+    }
 }
 
 /// Invisible view over the closed notch that notices the pointer and clicks.
